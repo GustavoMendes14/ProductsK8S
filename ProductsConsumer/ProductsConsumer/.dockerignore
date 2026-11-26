@@ -1,0 +1,30 @@
+# Arquivos gerados pela compilação local
+**/bin/
+**/obj/
+
+# Histórico do Git
+**/.git/
+
+# Configurações locais dos editores
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.csproj.user
+**/*.suo
+
+# Resultados de testes e cobertura
+**/TestResults/
+**/coverage/
+
+# Logs e arquivos temporários
+**/*.log
+**/*.tmp
+
+# Configurações locais e certificados privados
+**/.env
+**/.env.*
+**/*.pfx
+**/*.p12
+
+# Permitir arquivos de exemplo sem senhas reais
+!**/.env.example

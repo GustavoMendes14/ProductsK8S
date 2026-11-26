@@ -1,0 +1,111 @@
+# Nome do projeto: agrupa os containers, a rede e os volumes.
+name: products
+
+# Serviços que serão executados.
+services:
+  # Nome do serviço da sua API.
+  api:
+    # Imagem já construída da aplicação.
+    image: products-api:local
+    #Cria a imagem da aplicação a partir do Dockerfile.
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Não iniciar automaticamente quando o Docker iniciar.
+    restart: "no"
+    ports:
+      # Computador:5047 -> container:8080, com acesso local.
+      - "127.0.0.1:5047:8080"
+
+    # Variáveis de ambiente recebidas pela API.
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Porta HTTP usada pelo ASP.NET Core dentro do container.
+      ASPNETCORE_HTTP_PORTS: "8080"
+      # Conexão com o PostgreSQL usando o nome do serviço como host.
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      # Endereço interno do serviço RabbitMQ.
+      RabbitMq__HostName: rabbitmq
+      # Porta interna de comunicação com o RabbitMQ.
+      RabbitMq__Port: "5672"
+      # Credenciais compartilhadas com a configuração do RabbitMQ.
+      RabbitMq__Username: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+
+    # Dependências que devem estar disponíveis antes da API iniciar.
+    depends_on:
+      # Referência ao serviço postgres definido abaixo.
+      postgres:
+        # Esperar a verificação de saúde desse serviço passar.
+        condition: service_healthy
+
+      # Referência ao serviço rabbitmq definido abaixo.
+      rabbitmq:
+        # Esperar a verificação de saúde desse serviço passar.
+        condition: service_healthy
+
+  # Nome do serviço do banco.
+  postgres:
+    # Imagem oficial do PostgreSQL, versão principal 18.
+    image: postgres:latest
+    restart: "no"
+    # Acesso pelo computador, útil para ferramentas e debug pelo VS Code.
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Armazenamento persistente do banco.
+    volumes:
+      # Caminho de montagem usado pela imagem PostgreSQL 18.
+      - postgres_data:/var/lib/postgresql
+    # Verificação periódica da disponibilidade do banco.
+    healthcheck:
+      # Executa dentro do container e verifica se aceita conexões TCP.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # Intervalo entre as verificações.
+      interval: 10s
+      # Tempo máximo de cada verificação.
+      timeout: 5s
+      # Falhas consecutivas para considerar o serviço indisponível.
+      retries: 10
+      # Período inicial em que falhas não contam para esse limite.
+      start_period: 10s
+
+  # Nome do serviço de mensageria.
+  rabbitmq:
+    # Imagem com a interface de administração habilitada.
+    image: rabbitmq:4-management
+    # Identidade estável do nó ao recriar o container com o mesmo volume.
+    hostname: rabbitmq
+    restart: "no"
+    ports:
+      # Comunicação de aplicações locais com o RabbitMQ.
+      - "127.0.0.1:5672:5672"
+      # Interface de administração no navegador.
+      - "127.0.0.1:15672:15672"
+
+    # Credenciais usadas na inicialização do RabbitMQ.
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+
+    # Armazenamento persistente do RabbitMQ.
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    healthcheck:
+      # Testa a conectividade TCP dos listeners do nó.
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  # Volume dos dados do PostgreSQL.
+  postgres_data:
+
+  # Volume dos dados do RabbitMQ.
+  rabbitmq_data:

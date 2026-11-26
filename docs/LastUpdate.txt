@@ -1,0 +1,5 @@
+Esse arquivo serve para anotações importantes e ultima tarefa realizada
+
+12/11/2026
+
+Fazendo o producer de cadastro de produtos

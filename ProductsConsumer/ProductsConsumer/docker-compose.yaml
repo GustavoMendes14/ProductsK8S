@@ -1,0 +1,26 @@
+name: products-consumer
+
+services:
+  consumer:
+    image: products-consumer:local
+    pull_policy: build
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: "no"
+
+    environment:
+      DOTNET_ENVIRONMENT: Development
+
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: "5672"
+      RabbitMq__UserName: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+
+networks:
+  default:
+    external: true
+    name: products_default

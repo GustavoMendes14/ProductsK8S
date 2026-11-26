@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Depurar ProductsConsumer",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "compilar-products-consumer",
+      "program": "${workspaceFolder}/ProductsConsumer/bin/Debug/net10.0/ProductsConsumer.dll",
+      "cwd": "${workspaceFolder}/ProductsConsumer",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "launchSettingsProfile": null,
+      "env": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  ]
+}
